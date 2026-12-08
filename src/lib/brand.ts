@@ -1,4 +1,7 @@
-/** The product name shown in the sidebar, login, OS view, tutorial and browser tab. */
-export const APP_NAME = 'WIT Manufacturing Platform'
-/** The words beside the WIT wordmark, so "WIT" never shows twice. */
-export const APP_PRODUCT = 'Manufacturing Platform'
+/** The product name shown in the browser tab, login, OS view, tutorial and print footers; the platform configuration may rename it. */
+export let APP_NAME = 'Red Manufacturing'
+
+export function setBrand(product: string) {
+  APP_NAME = product
+  if (typeof document !== 'undefined') document.title = APP_NAME
+}

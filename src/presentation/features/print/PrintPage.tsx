@@ -58,7 +58,7 @@ export default function PrintPage() {
 
       <article className="mx-auto max-w-[210mm] bg-white px-[14mm] py-[12mm] text-[12px] text-[#101112] shadow-float print:max-w-none print:p-0 print:shadow-none">
         <header className="flex items-start justify-between gap-6 border-b-2 border-[#101112] pb-4">
-          <img src="/wit-logo-ink.png" alt="WIT" className="h-9 w-auto" />
+          <img src="/red-logo.png" alt="Red Manufacturing" className="h-9 w-auto" />
           <div className="text-right">
             <p className="text-base font-bold uppercase">{unit}</p>
             <p className="text-[11px] text-[#555]">{APP_NAME}</p>

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Building2, Check, Cpu, Database, Globe, Layers, Mail, MonitorSmartphone, Send } from 'lucide-react'
-import { MENU_GROUPS } from '@/domain/menu'
+import { menuGroups } from '@/domain/config'
 import { APP_NAME } from '@/lib/brand'
 import { cn } from '@/lib/cn'
 import { CAPABILITIES, STEPS, VALUES } from './content'
@@ -161,8 +161,8 @@ export function ContactPage() {
               </label>
               <label className="text-sm">
                 Minat utama
-                <select name="interest" className={cn(field, 'cursor-pointer')} defaultValue={MENU_GROUPS[0]![1]}>
-                  {MENU_GROUPS.map(([id, label]) => (
+                <select name="interest" className={cn(field, 'cursor-pointer')} defaultValue={menuGroups()[0]![1]}>
+                  {menuGroups().map(([id, label]) => (
                     <option key={id}>
                       {label}
                     </option>

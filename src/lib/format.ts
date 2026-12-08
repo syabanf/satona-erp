@@ -1,10 +1,25 @@
-const idr = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
-const idrCompact = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', notation: 'compact', maximumFractionDigits: 1 })
 const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 
-export const money = (value: number) => idr.format(value)
-/** Rupiah in short form: "Rp 31,4 M" for miliar, "Rp 1,2 T" for triliun. */
-export const moneyCompact = (value: number) => idrCompact.format(value)
+const formatters = (locale: string, currency: string) => ({
+  full: new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: currency === 'IDR' ? 0 : 2 }),
+  compact: new Intl.NumberFormat(locale, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }),
+})
+let fmt = formatters('id-ID', 'IDR')
+
+/** Number style and currency from the platform configuration; rupiah in Indonesian style until set. */
+export function setMoneyFormat(locale: string, currency: string) {
+  try {
+    fmt = formatters(locale, currency)
+  } catch {
+    fmt = formatters('id-ID', 'IDR')
+  }
+}
+
+export const money = (value: number) => fmt.full.format(value)
+/** "Rp", "$" or "€": the symbol in front of amount inputs. */
+export const currencySymbol = () => fmt.full.formatToParts(0).find((p) => p.type === 'currency')?.value ?? ''
+/** Money in short form: "Rp 31,4 M" for miliar, "Rp 1,2 T" for triliun. */
+export const moneyCompact = (value: number) => fmt.compact.format(value)
 export const count = (value: number) => plain.format(value)
 
 /** 0.083 -> "8.3%". Pass `signed` for "+8.3%" / "-2.1%". */

@@ -1,9 +1,17 @@
 import { typeOf } from '@/domain/catalog'
+import { applyTerms, unitText } from '@/domain/config'
 import { display, monthBounds, type ErpRecord, type Field, type RecordType, type StateTone, type Value } from '@/domain/records'
 
 export type AllRecords = Readonly<Record<string, readonly ErpRecord[]>>
 
-export const ENTITY_NAME: Record<string, string> = { holding: 'Kantor Pusat', logistics: 'Unit Logistik', fertiliser: 'Pabrik Pupuk', chemicals: 'Pabrik Kimia' }
+/** Unit names as shipped, before configuration. */
+export const UNIT_NAMES: Readonly<Record<string, string>> = { holding: 'Kantor Pusat', logistics: 'Unit Logistik', fertiliser: 'Pabrik Pupuk', chemicals: 'Pabrik Kimia' }
+
+/** Business unit names by id, read through the platform configuration each time so a renamed unit shows everywhere. */
+export const ENTITY_NAME: Readonly<Record<string, string>> = Object.defineProperties(
+  {},
+  Object.fromEntries(Object.entries(UNIT_NAMES).map(([id, name]) => [id, { enumerable: true, get: () => unitText(id, 'name', applyTerms(name)) }])),
+)
 
 export const TONE_COLOR: Record<StateTone, string> = {
   neutral: 'var(--color-series-other)',
@@ -13,6 +21,9 @@ export const TONE_COLOR: Record<StateTone, string> = {
   danger: 'var(--color-danger)',
   accent: 'var(--color-accent)',
 }
+
+/** A type name inside a sentence: lower case, except acronyms such as PO or GRN. */
+export const inSentence = (name: string) => name.replace(/[^\s]+/g, (w) => (/^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase()))
 
 /** `/modules/tms/trips`, or the record under it. */
 export const recordPath = (type: Pick<RecordType, 'key' | 'module'>, id?: string) =>

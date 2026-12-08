@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { typesOf } from '@/domain/catalog'
-import { MENU_GROUPS } from '@/domain/menu'
+import { menuGroups } from '@/domain/config'
 import { subModulesOf } from '@/domain/subModules'
 import { moduleLabel } from '@/domain/uiLabels'
 import { useResource } from '../../hooks/useResource'
@@ -16,7 +16,7 @@ export function SolutionsPage() {
     <>
       <PageHero eyebrow="Solusi" title="Enam kelompok, satu pabrik yang terhubung" body="Setiap kelompok menyatukan modul yang biasanya terpisah di sistem berbeda. Pilih kelompok untuk melihat setiap modul, fiturnya dan hasil yang bisa dicapai." />
       <section className="grid gap-5 px-5 pb-24 sm:px-8 md:grid-cols-2 lg:px-12 xl:grid-cols-3">
-        {MENU_GROUPS.map(([id, label, modules], i) => {
+        {menuGroups().map(([id, label, modules], i) => {
           const copy = GROUP_COPY[id]!
           return (
             <Reveal key={id} as="article" delay={(i % 3) * 90}>
@@ -53,14 +53,14 @@ export function SolutionPage() {
   const { group = '' } = useParams()
   const { erp } = useServices()
   const modules = useResource('erp.modules', () => erp.modules())
-  const entry = MENU_GROUPS.find(([id]) => id === group)
+  const entry = menuGroups().find(([id]) => id === group)
   const copy = GROUP_COPY[group]
   if (!entry || !copy) {
     return <PageHero eyebrow="Solusi" title="Solusi tidak ditemukan" body="Tautan ini tidak mengarah ke kelompok solusi yang ada."><Link to="/solutions" className="text-accent underline">Kembali ke semua solusi</Link></PageHero>
   }
   const [, label, ids] = entry
-  const index = MENU_GROUPS.findIndex(([id]) => id === group)
-  const next = MENU_GROUPS[(index + 1) % MENU_GROUPS.length]!
+  const index = menuGroups().findIndex(([id]) => id === group)
+  const next = menuGroups()[(index + 1) % menuGroups().length]!
 
   return (
     <>

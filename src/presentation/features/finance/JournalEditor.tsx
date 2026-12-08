@@ -12,6 +12,8 @@ import { useServices } from '../../hooks/useServices'
 import { useSession } from '../../hooks/useSession'
 import { ENTITY_NAME, recordPath } from '../../records/text'
 import { Button } from '../../ui/Button'
+import { fieldClass } from '../../ui/Field'
+import { FormFooter } from '../../ui/FormFooter'
 import { Card } from '../../ui/Card'
 import { PageBar } from '../../ui/PageBar'
 import { CardSkeleton, EmptyState } from '../../ui/States'
@@ -20,7 +22,6 @@ import { useToast } from '../../ui/useToast'
 const JOURNAL = typeOf('fin.journals')!
 type Line = { key: number; account: string; costcenter: string; debit: number; credit: number; memo: string }
 const blank = (key: number): Line => ({ key, account: '', costcenter: '', debit: 0, credit: 0, memo: '' })
-const input = 'h-10 w-full min-w-0 rounded-xl border border-line-strong bg-card px-3 text-base text-fg outline-none focus:border-accent md:text-sm'
 
 /**
  * Double-entry journal: a header and as many lines as needed, each on a posting account with a debit or a credit.
@@ -67,13 +68,13 @@ export default function JournalEditor() {
       <PageBar fallback={recordPath(JOURNAL)} label="Entri jurnal" />
       <Card>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="text-sm font-medium sm:col-span-2">
-            Keterangan *
-            <input value={head.description} onChange={(e) => setHead({ ...head, description: e.target.value })} placeholder="Misal: Akrual biaya angkut Oktober" className={cn(input, 'mt-1.5')} />
+          <label className="text-xs font-medium text-body sm:col-span-2">
+            Keterangan <span className="text-accent-text">*</span>
+            <input value={head.description} onChange={(e) => setHead({ ...head, description: e.target.value })} placeholder="Misal: Akrual biaya angkut Oktober" className={cn(fieldClass(), 'mt-1.5')} />
           </label>
-          <label className="text-sm font-medium">
-            Unit *
-            <select value={head.entity} onChange={(e) => setHead({ ...head, entity: e.target.value })} className={cn(input, 'mt-1.5 cursor-pointer')}>
+          <label className="text-xs font-medium text-body">
+            Unit <span className="text-accent-text">*</span>
+            <select value={head.entity} onChange={(e) => setHead({ ...head, entity: e.target.value })} className={cn(fieldClass(), 'mt-1.5 cursor-pointer')}>
               {Object.entries(ENTITY_NAME).map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -81,13 +82,13 @@ export default function JournalEditor() {
               ))}
             </select>
           </label>
-          <label className="text-sm font-medium">
-            Tanggal posting *
-            <input type="date" value={head.date} onChange={(e) => setHead({ ...head, date: e.target.value })} className={cn(input, 'mt-1.5')} />
+          <label className="text-xs font-medium text-body">
+            Tanggal posting <span className="text-accent-text">*</span>
+            <input type="date" value={head.date} onChange={(e) => setHead({ ...head, date: e.target.value })} className={cn(fieldClass(), 'mt-1.5')} />
           </label>
-          <label className="text-sm font-medium sm:col-span-2">
-            Referensi
-            <input value={head.reference} onChange={(e) => setHead({ ...head, reference: e.target.value })} placeholder="Nomor dokumen sumber" className={cn(input, 'mt-1.5')} />
+          <label className="text-xs font-medium text-body sm:col-span-2">
+            Referensi <span className="font-normal text-muted">(opsional)</span>
+            <input value={head.reference} onChange={(e) => setHead({ ...head, reference: e.target.value })} placeholder="Nomor dokumen sumber" className={cn(fieldClass(), 'mt-1.5')} />
           </label>
         </div>
       </Card>
@@ -118,7 +119,7 @@ export default function JournalEditor() {
           </li>
           {lines.map((l, i) => (
             <li key={l.key} className="grid grid-cols-2 gap-2 py-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_9rem_9rem_minmax(0,1fr)_2.5rem] lg:items-center">
-              <select aria-label={`Akun baris ${i + 1}`} value={l.account} onChange={(e) => edit(l.key, { account: e.target.value })} className={cn(input, 'col-span-2 cursor-pointer lg:col-span-1')}>
+              <select aria-label={`Akun baris ${i + 1}`} value={l.account} onChange={(e) => edit(l.key, { account: e.target.value })} className={cn(fieldClass('sm'), 'col-span-2 cursor-pointer lg:col-span-1')}>
                 <option value="">Pilih akun</option>
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -126,7 +127,7 @@ export default function JournalEditor() {
                   </option>
                 ))}
               </select>
-              <select aria-label={`Pusat biaya baris ${i + 1}`} value={l.costcenter} onChange={(e) => edit(l.key, { costcenter: e.target.value })} className={cn(input, 'col-span-2 cursor-pointer lg:col-span-1')}>
+              <select aria-label={`Pusat biaya baris ${i + 1}`} value={l.costcenter} onChange={(e) => edit(l.key, { costcenter: e.target.value })} className={cn(fieldClass('sm'), 'col-span-2 cursor-pointer lg:col-span-1')}>
                 <option value="">Tanpa pusat biaya</option>
                 {centers.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -135,9 +136,9 @@ export default function JournalEditor() {
                 ))}
               </select>
               {/* A line is a debit or a credit: typing one side clears the other. */}
-              <input aria-label={`Debit baris ${i + 1}`} type="number" min={0} value={l.debit || ''} placeholder="Debit" onChange={(e) => edit(l.key, { debit: Math.max(0, Number(e.target.value) || 0), credit: 0 })} className={cn(input, 'tabular lg:text-right')} />
-              <input aria-label={`Kredit baris ${i + 1}`} type="number" min={0} value={l.credit || ''} placeholder="Kredit" onChange={(e) => edit(l.key, { credit: Math.max(0, Number(e.target.value) || 0), debit: 0 })} className={cn(input, 'tabular lg:text-right')} />
-              <input aria-label={`Memo baris ${i + 1}`} value={l.memo} onChange={(e) => edit(l.key, { memo: e.target.value })} placeholder="Memo" className={cn(input, 'lg:col-span-1')} />
+              <input aria-label={`Debit baris ${i + 1}`} type="number" min={0} value={l.debit || ''} placeholder="Debit" onChange={(e) => edit(l.key, { debit: Math.max(0, Number(e.target.value) || 0), credit: 0 })} className={cn(fieldClass('sm'), 'tabular lg:text-right')} />
+              <input aria-label={`Kredit baris ${i + 1}`} type="number" min={0} value={l.credit || ''} placeholder="Kredit" onChange={(e) => edit(l.key, { credit: Math.max(0, Number(e.target.value) || 0), debit: 0 })} className={cn(fieldClass('sm'), 'tabular lg:text-right')} />
+              <input aria-label={`Memo baris ${i + 1}`} value={l.memo} onChange={(e) => edit(l.key, { memo: e.target.value })} placeholder="Memo" className={cn(fieldClass('sm'), 'lg:col-span-1')} />
               <button type="button" aria-label={`Hapus baris ${i + 1}`} disabled={lines.length <= 2} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="grid size-10 cursor-pointer place-items-center justify-self-end rounded-full text-muted hover:bg-danger-soft hover:text-danger disabled:cursor-default disabled:opacity-30">
                 <Trash2 aria-hidden className="size-4" />
               </button>
@@ -158,7 +159,13 @@ export default function JournalEditor() {
         </div>
       </Card>
 
-      <div className="flex flex-wrap justify-end gap-2 pb-4">
+      <FormFooter
+        checks={[
+          { label: 'keterangan', done: head.description.trim() !== '' },
+          { label: 'dua baris berisi akun dan nilai', done: used.length >= 2 },
+          { label: 'debit sama dengan kredit', done: balanced && used.length >= 2 },
+        ]}
+      >
         <Button variant="ghost" onClick={() => navigate(recordPath(JOURNAL))}>
           Batal
         </Button>
@@ -168,7 +175,7 @@ export default function JournalEditor() {
         <Button variant="accent" disabled={!ready} loading={busy === 'submit'} onClick={() => save(true)}>
           Simpan dan ajukan
         </Button>
-      </div>
+      </FormFooter>
     </div>
   )
 }

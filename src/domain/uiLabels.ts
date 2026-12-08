@@ -1,3 +1,5 @@
+import { activeConfig, applyTerms } from './config'
+
 const MODULE_NAMES: Record<string, string> = {
   mdm: 'Data utama', epm: 'Perencanaan keuangan', vms: 'Pengadaan dan pemasok', grc: 'Risiko dan kepatuhan',
   bi: 'Analitik grup', occ: 'Pusat operasi', hrs: 'SDM', fin: 'Keuangan', inv: 'Persediaan',
@@ -17,8 +19,15 @@ const RECORD_NAMES: Record<string, string> = {
   'fbl.quotelines': 'baris penawaran',
 }
 
-export const moduleLabel = (id: string, fallback?: string) => MODULE_NAMES[id] ?? fallback ?? id.toUpperCase()
-export const recordLabel = (key: string, fallback: string) => RECORD_NAMES[key] ?? fallback
+/** The name a module ships with, before configuration. */
+export const shippedModuleLabel = (id: string) => MODULE_NAMES[id] ?? id.toUpperCase()
+/** A module's name: the configured one, else the dictionary's after terminology. */
+export const moduleLabel = (id: string, fallback?: string) => activeConfig().modules[id]?.name?.trim() || applyTerms(MODULE_NAMES[id] ?? fallback ?? id.toUpperCase())
+/** A record type's everyday name; a type renamed in the configuration keeps the name it was given. */
+export const recordLabel = (key: string, fallback: string) => {
+  const o = activeConfig().types[key]
+  return o?.name?.trim() || o?.singular?.trim() ? fallback : applyTerms(RECORD_NAMES[key] ?? fallback)
+}
 
 const FIELD_NAMES: Record<string, string> = {
   'Target value': 'Nilai kontrak', Vendor: 'Pemasok', 'Group revenue': 'Pendapatan grup',

@@ -12,7 +12,7 @@ import { RecordDrawerContext, createPageFor, type DrawerRequest } from './drawer
 import { RecordControls } from './RecordControls'
 import { RecordForm } from './RecordForm'
 import { StateBadge } from './StateBadge'
-import { fieldText, recordPath, recordTitle } from './text'
+import { fieldText, inSentence, recordPath, recordTitle } from './text'
 import { useRecordActions } from './useRecordActions'
 
 function Panel({ request, onClose, onSwitch }: { request: DrawerRequest; onClose: () => void; onSwitch: (r: DrawerRequest) => void }) {
@@ -38,14 +38,14 @@ function Panel({ request, onClose, onSwitch }: { request: DrawerRequest; onClose
   if (!type) return null
   const title = request.mode === 'create' ? `${type.singular} baru` : record ? recordTitle(type, record, all.data) : request.id
 
-  let body: ReactNode = <p className="text-sm text-muted">Loading…</p>
+  let body: ReactNode = <p className="text-sm text-muted">Memuat…</p>
   if (request.mode === 'create')
     body = (
       <RecordForm
         type={type}
         all={all.data}
         initial={{ ...defaultsFor(type, { entity: role.entity, today: clock.today() }), ...request.prefill }}
-        submitLabel={`Create ${type.singular.toLowerCase()}`}
+        submitLabel={`Simpan ${inSentence(type.singular)}`}
         onCancel={onClose}
         onSubmit={async (values) => {
           const saved = await actions.create(type, values)
@@ -59,7 +59,7 @@ function Panel({ request, onClose, onSwitch }: { request: DrawerRequest; onClose
         type={type}
         all={all.data}
         initial={record.values}
-        submitLabel="Save changes"
+        submitLabel="Simpan perubahan"
         onCancel={() => onSwitch({ mode: 'view', type: type.key, id: record.id })}
         onSubmit={async (values) => {
           await actions.update(type, record.id, values)
@@ -72,7 +72,7 @@ function Panel({ request, onClose, onSwitch }: { request: DrawerRequest; onClose
       <div className="space-y-4">
         <RecordControls type={type} record={record} className="rounded-panel bg-raised p-3" />
         <dl className="grid gap-2 sm:grid-cols-2">
-          {type.fields.map((f) => (
+          {type.fields.filter((f) => !f.hidden).map((f) => (
             <div key={f.key} className="rounded-panel bg-raised p-3">
               <dt className="text-xs text-muted">{f.label}</dt>
               <dd className="mt-0.5 text-sm font-medium break-words">{fieldText(f, record.values[f.key], all.data)}</dd>
@@ -94,7 +94,7 @@ function Panel({ request, onClose, onSwitch }: { request: DrawerRequest; onClose
   const modal = request.mode === 'create'
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="drawer-title" className={cn('fixed inset-0 z-[900]', modal && 'grid place-items-center p-3 sm:p-6')}>
-      <button type="button" aria-label="Close" className="absolute inset-0 animate-fade bg-ink/40" onClick={onClose} />
+      <button type="button" aria-label="Tutup" className="absolute inset-0 animate-fade bg-ink/40" onClick={onClose} />
       <div
         ref={panel}
         tabIndex={-1}
@@ -106,7 +106,7 @@ function Panel({ request, onClose, onSwitch }: { request: DrawerRequest; onClose
         <header className="flex items-start gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 text-xs text-muted">
-              {type.name}
+              {request.mode === 'create' ? `Data baru · ${type.name}` : type.name}
               {record && <span className="font-mono font-semibold text-fg">{record.id}</span>}
               {record && <StateBadge type={type} status={record.status} />}
             </p>
@@ -116,10 +116,10 @@ function Panel({ request, onClose, onSwitch }: { request: DrawerRequest; onClose
           </div>
           {record && (
             <Link to={recordPath(type, record.id)} onClick={onClose} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent-text hover:underline">
-              Full record <ArrowUpRight aria-hidden className="size-3.5" />
+              Halaman penuh <ArrowUpRight aria-hidden className="size-3.5" />
             </Link>
           )}
-          <Button size="icon-sm" variant="ghost" aria-label="Close" onClick={onClose}>
+          <Button size="icon-sm" variant="ghost" aria-label="Tutup" onClick={onClose}>
             <X aria-hidden className="size-4" />
           </Button>
         </header>

@@ -1,4 +1,5 @@
 /** The record engine: one schema per record type, generic rules for validation, workflow and insight. */
+import { money } from '@/lib/format'
 import { can, type Access } from './erp'
 
 export type Value = string | number
@@ -23,6 +24,12 @@ export interface Field {
   compute?: (values: Values) => Value
   /** Marks the ref that places a record under its parent; without it the first required ref does. */
   parent?: boolean
+  /** Turned off in the platform configuration: kept in the data, left out of forms and detail pages. */
+  hidden?: boolean
+  /** Added in the platform configuration rather than shipped with the type. */
+  custom?: boolean
+  /** One line under the input that tells people what to enter. */
+  help?: string
 }
 
 export type StateTone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'accent'
@@ -89,17 +96,17 @@ export function validate(type: RecordType, values: Values): Record<string, strin
     if (f.type === 'computed') continue
     const v = values[f.key]
     if (isEmpty(v)) {
-      if (f.required) errors[f.key] = `${f.label} is required`
+      if (f.required) errors[f.key] = `${f.label} wajib diisi`
       continue
     }
     if (f.type === 'number' || f.type === 'money') {
       const n = Number(v)
-      if (!Number.isFinite(n)) errors[f.key] = `${f.label} must be a number`
-      else if (f.min !== undefined && n < f.min) errors[f.key] = `${f.label} must be at least ${f.min}`
-      else if (f.max !== undefined && n > f.max) errors[f.key] = `${f.label} must be at most ${f.max}`
+      if (!Number.isFinite(n)) errors[f.key] = `${f.label} harus berupa angka`
+      else if (f.min !== undefined && n < f.min) errors[f.key] = `${f.label} minimal ${f.min}`
+      else if (f.max !== undefined && n > f.max) errors[f.key] = `${f.label} maksimal ${f.max}`
     }
-    if (f.type === 'select' && f.options && !f.options.includes(String(v))) errors[f.key] = `Pick a ${f.label.toLowerCase()} from the list`
-    if (f.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(String(v))) errors[f.key] = `${f.label} must be a date`
+    if (f.type === 'select' && f.options && !f.options.includes(String(v))) errors[f.key] = `Pilih ${f.label.toLowerCase()} dari daftar`
+    if (f.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(String(v))) errors[f.key] = `${f.label} harus berupa tanggal`
   }
   return errors
 }
@@ -125,7 +132,7 @@ export const stateOf = (type: RecordType, status: string) => type.workflow.state
 /** Display text of a value, without resolving refs. */
 export function display(field: Field, value: Value | undefined): string {
   if (isEmpty(value)) return '·'
-  if (field.type === 'money' || field.unit === 'Rp') return `Rp ${Math.round(Number(value)).toLocaleString('id-ID')}`
+  if (field.type === 'money' || field.unit === 'Rp') return money(Number(value))
   if (field.type === 'number' || (field.type === 'computed' && typeof value === 'number')) {
     const n = Number(value)
     const text = Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 2 })

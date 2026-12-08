@@ -55,12 +55,12 @@ export default function RecordFormPage() {
     <div>
       <PageBar fallback={back} label={existing.id} />
       <Card className="max-w-3xl">
-        <Headline className="mb-5">{`Edit ${existing.id}`}</Headline>
+        <Headline className="mb-5">{`Ubah ${existing.id}`}</Headline>
         <RecordForm
           type={type}
           all={all.data}
           initial={existing.values}
-          submitLabel="Save changes"
+          submitLabel="Simpan perubahan"
           onCancel={() => navigate(back)}
           onSubmit={async (values) => {
             const saved = await records.update(role, type.key, existing.id, values)

@@ -1,6 +1,6 @@
 {
-  "name": "WIT Manufacturing Platform",
-  "short_name": "WIT MFG",
+  "name": "Red Manufacturing",
+  "short_name": "Red MFG",
   "description": "Produksi, perawatan, rantai pasok, keuangan dan SDM pabrik dalam satu platform.",
   "lang": "id",
   "start_url": "/dashboard",

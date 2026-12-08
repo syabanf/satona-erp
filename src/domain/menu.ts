@@ -2,6 +2,7 @@
  * SAP Easy Access style menu: Cockpit, then Entity > Module > Master data / Transactions / Reports / Configuration.
  * Every leaf carries a transaction code; the tree hides what the session role cannot reach.
  */
+import { menuGroups } from './config'
 import { can, type Access, type ErpModule, type Role } from './erp'
 import { canCreate, type RecordType } from './records'
 import { areasFor, EMPLOYEE_HOME } from './selfService'
@@ -63,6 +64,19 @@ const VIEWS: Record<string, ReadonlyArray<{ label: string; to: string }>> = {
   ],
 }
 
+/** The sections of the platform configuration workspace, in menu order: id, menu label, path under /settings. */
+export const SETTINGS: ReadonlyArray<[id: string, label: string, path: string]> = [
+  ['overview', 'Ringkasan konfigurasi', ''],
+  ['org', 'Organisasi dan merek', 'org'],
+  ['industry', 'Template industri', 'industry'],
+  ['units', 'Unit usaha', 'units'],
+  ['modules', 'Modul dan menu', 'modules'],
+  ['types', 'Jenis data dan field', 'types'],
+  ['terms', 'Istilah', 'terms'],
+  ['regional', 'Regional dan format', 'regional'],
+  ['transfer', 'Impor, ekspor dan riwayat', 'transfer'],
+]
+
 const path = (t: RecordType) => `/modules/${t.module}/${t.key.split('.')[1]}`
 const folder = (id: string, label: string, children: MenuNode[]): MenuNode | null => (children.length ? { id, label, kind: 'folder', children } : null)
 const present = (xs: Array<MenuNode | null>) => xs.filter((x): x is MenuNode => x !== null)
@@ -105,16 +119,6 @@ function moduleNode(m: MenuInput['modules'][number], types: readonly RecordType[
   ]))
 }
 
-/** The function groups of the menu, each with its modules in menu order. */
-export const MENU_GROUPS: ReadonlyArray<[id: string, label: string, modules: readonly string[]]> = [
-  ['production', 'Produksi', ['mes', 'mrp', 'bpf', 'qc', 'cfp', 'gtr']],
-  ['maintenance', 'Perawatan dan perangkat', ['eam', 'dvm', 'occ']],
-  ['supply', 'Rantai pasok', ['vms', 'inv', 'wms', 'tms', 'fbl', 'haz', 'dms', 'tfm']],
-  ['finance', 'Keuangan', ['fin', 'epm', 'bi']],
-  ['people', 'SDM dan K3', ['hrs', 'she', 'ehs', 'gas']],
-  ['governance', 'Tata kelola dan sistem', ['mdm', 'grc', 'sys']],
-]
-
 export function buildMenu({ modules, types, accessFor }: MenuInput): MenuNode[] {
   const cockpit: MenuNode = {
     id: 'cockpit',
@@ -133,10 +137,13 @@ export function buildMenu({ modules, types, accessFor }: MenuInput): MenuNode[] 
       { id: 'coverage', label: 'Cakupan sistem', kind: 'page', tcode: 'ZGAP', to: '/coverage' },
     ],
   }
+  // Only system administrators (approve rights on the system module) change the platform's configuration.
+  const settings = !can(accessFor('sys'), 'approve') ? null : folder('settings', 'Konfigurasi platform', SETTINGS.map(([id, label, path], i) => ({ id: `settings:${id}`, label, kind: 'config', tcode: `ZCF${i}`, to: path ? `/settings/${path}` : '/settings' })))
   // One menu for the whole platform: modules sit under what they do, whichever unit runs them.
-  const byFunction = MENU_GROUPS.map(([id, label, ids]) => folder(`group:${id}`, label, present(ids.flatMap((mid) => modules.filter((m) => m.id === mid)).map((m) => moduleNode(m, types, accessFor(m.id))))))
-  const rest = present(modules.filter((m) => !MENU_GROUPS.some(([, , ids]) => ids.includes(m.id))).map((m) => moduleNode(m, types, accessFor(m.id))))
-  return present([cockpit, ...byFunction, rest.length ? folder('group:other', 'Lainnya', rest) : null])
+  const groups = menuGroups()
+  const byFunction = groups.map(([id, label, ids]) => folder(`group:${id}`, label, present(ids.flatMap((mid) => modules.filter((m) => m.id === mid)).map((m) => moduleNode(m, types, accessFor(m.id))))))
+  const rest = present(modules.filter((m) => !groups.some(([, , ids]) => ids.includes(m.id))).map((m) => moduleNode(m, types, accessFor(m.id))))
+  return present([cockpit, settings, ...byFunction, rest.length ? folder('group:other', 'Lainnya', rest) : null])
 }
 
 export function* walk(nodes: readonly MenuNode[]): Generator<MenuNode> {

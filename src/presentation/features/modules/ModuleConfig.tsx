@@ -35,9 +35,14 @@ export default function ModuleConfig() {
                 Number range <span className="font-mono">{t.prefix}-0001</span> · T-codes <span className="font-mono">{t.prefix}01</span> create, <span className="font-mono">{t.prefix}02</span> list
               </p>
             </div>
-            <Link to={recordPath(t)} className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline">
-              Open records <ArrowRight aria-hidden className="size-3.5" />
-            </Link>
+            <span className="flex flex-wrap items-center gap-4">
+              <Link to={`/settings/types?type=${t.key}`} className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline">
+                Ubah di konfigurasi <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+              <Link to={recordPath(t)} className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline">
+                Open records <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+            </span>
           </div>
 
           <div className="mt-3 overflow-x-auto">

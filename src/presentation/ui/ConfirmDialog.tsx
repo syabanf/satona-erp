@@ -7,12 +7,13 @@ interface ConfirmDialogProps {
   children?: ReactNode
   confirm: string
   busy?: boolean
+  disabled?: boolean
   onConfirm: () => void
   onClose: () => void
 }
 
 /** Modal for destructive steps. Escape and the overlay cancel; focus starts on Cancel and returns on close. */
-export function ConfirmDialog({ open, title, children, confirm, busy, onConfirm, onClose }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, children, confirm, busy, disabled, onConfirm, onClose }: ConfirmDialogProps) {
   const cancel = useRef<HTMLButtonElement>(null)
   const close = useRef(onClose)
   useLayoutEffect(() => {
@@ -42,7 +43,7 @@ export function ConfirmDialog({ open, title, children, confirm, busy, onConfirm,
           <Button ref={cancel} variant="soft" onClick={onClose}>
             Batal
           </Button>
-          <Button variant="accent" loading={busy} onClick={onConfirm}>
+          <Button variant="accent" loading={busy} disabled={disabled} onClick={onConfirm}>
             {confirm}
           </Button>
         </div>

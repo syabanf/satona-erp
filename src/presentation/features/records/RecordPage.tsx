@@ -36,7 +36,7 @@ const GeofenceEditor = lazy(() => import('../../records/GeofenceEditor').then((m
 
 /** The key facts of a linked record, so a reader sees the driver's phone or the vehicle's capacity without leaving the page. */
 function LinkedFacts({ type, record, all }: { type: RecordType; record: ErpRecord; all: Parameters<typeof fieldText>[2] }) {
-  const facts = type.fields.filter((f) => f.key !== type.titleField && f.type !== 'textarea' && record.values[f.key] !== '' && record.values[f.key] !== undefined).slice(0, 4)
+  const facts = type.fields.filter((f) => !f.hidden && f.key !== type.titleField && f.type !== 'textarea' && record.values[f.key] !== '' && record.values[f.key] !== undefined).slice(0, 4)
   return (
     <span className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs font-normal text-muted">
       <StateBadge type={type} status={record.status} />
@@ -225,7 +225,7 @@ export default function RecordPage() {
           <Card>
             <CardHeader title="Rincian" />
             <dl className="grid gap-3 sm:grid-cols-2">
-              {type.fields.map((f) => {
+              {type.fields.filter((f) => !f.hidden).map((f) => {
                 const v = record.values[f.key]
                 const target = f.type === 'ref' && f.ref && v ? typeOf(f.ref) : undefined
                 const linked = target ? all.data?.[target.key]?.find((r) => r.id === v) : undefined

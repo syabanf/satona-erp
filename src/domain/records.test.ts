@@ -28,7 +28,7 @@ describe('record rules', () => {
   it('validates required, numeric bounds and options', () => {
     expect(validate(orders, { name: 'a', qty: 2 })).toEqual({})
     expect(Object.keys(validate(orders, { qty: 0, kind: 'Z' }))).toEqual(['name', 'qty', 'kind'])
-    expect(validate(orders, { name: 'a', qty: 'two' }).qty).toMatch(/number/)
+    expect(validate(orders, { name: 'a', qty: 'two' }).qty).toBe('Qty harus berupa angka')
   })
 
   it('stores numbers as numbers and fills computed fields', () => {

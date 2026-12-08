@@ -1,6 +1,6 @@
 /* Offline support: caches the app shell and every built file, then serves pages from the cache when the network is gone. */
-const CACHE = 'wit-v1'
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/wit-logo.png', '/wit-logo-ink.png', '/icon-192.png']
+const CACHE = 'red-v1'
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/red-logo.png', '/red-logo-white.png', '/red-mark.png', '/red-mark-white.png', '/icon-192.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

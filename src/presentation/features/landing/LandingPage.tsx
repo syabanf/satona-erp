@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { Activity, ArrowDown, ArrowRight, Cpu, Gauge, Play, Radio } from 'lucide-react'
 import { RECORD_TYPES } from '@/domain/catalog'
-import { MENU_GROUPS } from '@/domain/menu'
+import { menuGroups } from '@/domain/config'
 import { moduleLabel } from '@/domain/uiLabels'
 import { APP_NAME } from '@/lib/brand'
 import { cn } from '@/lib/cn'
@@ -62,7 +62,7 @@ export default function LandingPage() {
   const { signedIn } = useSession()
   const enter = signedIn ? '/dashboard' : '/login'
   const enterLabel = signedIn ? 'Buka dashboard' : 'Coba demo'
-  const moduleIds = MENU_GROUPS.flatMap(([, , ids]) => ids)
+  const moduleIds = menuGroups().flatMap(([, , ids]) => ids)
   const stats = [
     [String(moduleIds.length), 'modul siap pakai'],
     [String(RECORD_TYPES.length), 'jenis data dan alur kerja'],
@@ -103,7 +103,7 @@ export default function LandingPage() {
             <Hotspot className="-left-24 -top-3" />
             <span aria-hidden className="absolute top-3 -left-12 h-px w-10 bg-line-strong" />
             <p className="rounded-2xl border border-line bg-card/85 p-4 text-sm text-muted backdrop-blur-md">
-              <span className="font-semibold text-fg">WIT</span> menyinkronkan perangkat pabrik ke satu pusat kontrol untuk <span className="text-fg">melacak output</span> dan <span className="text-fg">memvisualkan data produksi</span> secara langsung.
+              <span className="font-semibold text-fg">{APP_NAME}</span> menyinkronkan perangkat pabrik ke satu pusat kontrol untuk <span className="text-fg">melacak output</span> dan <span className="text-fg">memvisualkan data produksi</span> secara langsung.
             </p>
           </div>
           <Hotspot className="top-1/2 left-[58%] hidden lg:grid" />
@@ -181,7 +181,7 @@ export default function LandingPage() {
           <p className="max-w-sm text-muted sm:ml-auto">Enam kelompok, satu data. Setiap modul punya CRUD lengkap, persetujuan bertingkat dan tampilan tabel, papan, kalender, Gantt, peta dan 3D.</p>
         </Reveal>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {MENU_GROUPS.map(([id, label, ids], i) => {
+          {menuGroups().map(([id, label, ids], i) => {
             const g = GROUP_COPY[id]!
             return (
               <Reveal key={id} as="article" delay={(i % 3) * 90}>

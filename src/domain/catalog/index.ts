@@ -1,3 +1,4 @@
+import { applyToTypes, type PlatformConfig } from '../config'
 import type { RecordType } from '../records'
 import { adminTypes, GENERAL_MASTERS } from './admin'
 import { DEVICE_TYPES } from './devices'
@@ -30,7 +31,15 @@ const localize = (t: RecordType): RecordType => ({
   },
 })
 
-export const RECORD_TYPES: readonly RecordType[] = [...BUSINESS, ...adminTypes(APPROVABLE)].map(localize)
+/** The shipped catalog in Indonesian, before any platform configuration. */
+export const BASE_TYPES: readonly RecordType[] = [...BUSINESS, ...adminTypes(APPROVABLE)].map(localize)
+
+/** The catalog in force: the shipped one with the platform configuration's labels, fields and numbering on top. */
+export let RECORD_TYPES: readonly RecordType[] = BASE_TYPES
+
+export function configureCatalog(config: PlatformConfig) {
+  RECORD_TYPES = applyToTypes(BASE_TYPES, config)
+}
 
 export const typesOf = (module: string) => RECORD_TYPES.filter((t) => t.module === module)
 export const typeOf = (key: string) => RECORD_TYPES.find((t) => t.key === key)

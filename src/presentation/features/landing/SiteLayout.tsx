@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Menu, X } from 'lucide-react'
-import { MENU_GROUPS } from '@/domain/menu'
-import { APP_NAME, APP_PRODUCT } from '@/lib/brand'
+import { menuGroups } from '@/domain/config'
+import { APP_NAME } from '@/lib/brand'
 import { cn } from '@/lib/cn'
 import { useSession } from '../../hooks/useSession'
 import { BrandMark } from '../../ui/BrandMark'
@@ -88,8 +88,7 @@ export default function SiteLayout() {
       <header className={cn('fixed inset-x-0 top-0 z-50 transition-colors duration-300', solid && 'border-b border-line bg-canvas/85 backdrop-blur-lg')}>
         <div className="flex items-center gap-3 px-5 py-4 sm:px-8 lg:px-12">
           <Link to="/" className="flex items-center gap-2.5" aria-label={`${APP_NAME}, beranda`}>
-            <BrandMark className="h-5" />
-            <span className="hidden text-sm font-semibold sm:inline">{APP_PRODUCT}</span>
+            <BrandMark className="h-8" />
           </Link>
           <nav aria-label="Halaman" className="mx-auto hidden items-center gap-1 rounded-full bg-control p-1 backdrop-blur lg:flex">
             {PAGES.map((p) => (
@@ -137,7 +136,7 @@ export default function SiteLayout() {
           <div>
             <p className="eyebrow">Solusi</p>
             <ul className="mt-3 space-y-2 text-sm">
-              {MENU_GROUPS.map(([id, label]) => (
+              {menuGroups().map(([id, label]) => (
                 <li key={id}>
                   <Link to={`/solutions/${id}`} className="text-muted hover:text-fg">
                     {label}

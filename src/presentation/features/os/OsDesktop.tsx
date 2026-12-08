@@ -14,7 +14,7 @@ import { moduleIcon } from '../../ui/moduleIcons'
 import { ViewSwitch } from '../../layouts/ViewSwitch'
 import { PhoneOs } from './PhoneOs'
 import type { App, Win } from './types'
-import { APP_NAME, APP_PRODUCT } from '@/lib/brand'
+import { APP_NAME } from '@/lib/brand'
 
 const PINNED: readonly App[] = [
   { id: 'home', title: 'Beranda', icon: House, url: '/dashboard' },
@@ -194,7 +194,6 @@ export default function OsDesktop() {
     <div className="flex h-dvh flex-col overflow-hidden bg-canvas">
       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-card px-4">
         <BrandMark className="h-5" />
-        <span className="min-w-0 truncate text-sm font-semibold whitespace-nowrap">{APP_PRODUCT}</span>
         {title && <span className="hidden truncate text-sm text-muted xl:inline">· {title}</span>}
         <h1 className="sr-only">{APP_NAME}</h1>
         <div className="ml-auto flex shrink-0 items-center gap-2">

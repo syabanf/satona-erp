@@ -25,6 +25,8 @@ export function Input({ icon, trailing, tone = 'inset', className, ref, ...props
       className={cn(
         'flex h-12 items-center gap-2.5 rounded-full px-4 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent',
         TONE[tone],
+        // A field the form marked invalid shows it on the pill, wherever the input sits.
+        'has-[input[aria-invalid=true]]:border-danger has-[input[aria-invalid=true]]:bg-danger-soft/40',
         trailing ? 'pr-1.5' : undefined,
         className,
       )}
@@ -55,6 +57,7 @@ export function Select({ options, compact = false, tone = 'inset', className, ..
           'w-full cursor-pointer appearance-none rounded-full pr-9 font-medium text-fg outline-none hover:bg-control',
           compact ? 'h-8 pl-3 text-xs' : 'h-10 pl-4 text-base md:text-sm',
           TONE[tone],
+          'aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-soft/40',
         )}
         {...props}
       >
@@ -68,3 +71,19 @@ export function Select({ options, compact = false, tone = 'inset', className, ..
     </div>
   )
 }
+
+/**
+ * Classes that give a native input or select the Input look, for dense line-item rows and editors that need the raw
+ * element. `sm` fits table rows; `md` matches Input. An `aria-invalid` field turns red like Input does.
+ */
+export function fieldClass(size: 'sm' | 'md' = 'md') {
+  return cn(
+    'w-full min-w-0 rounded-full border border-line-strong bg-raised text-base text-fg outline-none transition-colors placeholder:text-subtle hover:border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:text-sm',
+    'aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-soft/40',
+    size === 'sm' ? 'h-9 px-3' : 'h-11 px-4',
+  )
+}
+
+/** The same look for a textarea, with panel corners instead of a pill. */
+export const areaClass =
+  'w-full resize-y rounded-panel border border-line-strong bg-raised px-4 py-3 text-base text-fg outline-none placeholder:text-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:text-sm aria-[invalid=true]:border-danger'

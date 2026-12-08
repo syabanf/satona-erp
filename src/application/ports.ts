@@ -2,6 +2,7 @@
  * Ports: what the application needs from the outside world.
  * Infrastructure implements them (the mock seed today); presentation never imports them directly.
  */
+import type { PlatformConfig } from '@/domain/config'
 import type { Entity, EntityId, ErpModule, Role } from '@/domain/erp'
 import type { ErpRecord } from '@/domain/records'
 import type { Alert, Distributor, IntegrationComponent, Lot, Region, Site, Tank, Truck } from '@/domain/ops'
@@ -77,8 +78,16 @@ export interface CollabPort {
   subscribe(onChange: () => void): () => void
 }
 
+/** The platform configuration this installation runs with. Read once at start-up; saving takes effect on the next load. */
+export interface ConfigPort {
+  load(): PlatformConfig
+  save(config: PlatformConfig): void
+  reset(): void
+}
+
 export interface Ports {
   clock: Clock
+  config: ConfigPort
   erp: ErpPort
   ops: OpsPort
   records: RecordsPort

@@ -1,17 +1,18 @@
 import { cn } from '@/lib/cn'
 
 /**
- * The WIT logo from `public/`. The wordmark shows ink letters on light themes and white ones on dark themes;
- * `onDark` keeps it white on an ink panel. The square mark fits the collapsed sidebar.
+ * The Red Manufacturing logo from `public/`. Light themes show the original (ink letters, ink factory box); dark themes
+ * swap to the white copy. `onDark` keeps the white copy on an ink panel in either theme. The mark alone (the factory
+ * box) fits the collapsed sidebar.
  */
 export function BrandMark({ className, variant = 'wordmark', onDark = false }: { className?: string; variant?: 'wordmark' | 'mark'; onDark?: boolean }) {
-  if (variant === 'mark') return <img src="/favicon.svg" alt="WIT" className={cn('size-8 shrink-0', className)} />
-  const word = cn('h-6 w-auto shrink-0', className)
-  if (onDark) return <img src="/wit-logo.png" alt="WIT" className={word} />
+  const [file, size] = variant === 'mark' ? ['red-mark', 'h-7 w-auto shrink-0'] : ['red-logo', 'h-6 w-auto shrink-0']
+  const style = cn(size, className)
+  if (onDark) return <img src={`/${file}-white.png`} alt="Red Manufacturing" className={style} />
   return (
     <>
-      <img src="/wit-logo-ink.png" alt="WIT" className={cn('logo-light', word)} />
-      <img src="/wit-logo.png" alt="" aria-hidden className={cn('logo-dark', word)} />
+      <img src={`/${file}.png`} alt="Red Manufacturing" className={cn('logo-light', style)} />
+      <img src={`/${file}-white.png`} alt="" aria-hidden className={cn('logo-dark', style)} />
     </>
   )
 }

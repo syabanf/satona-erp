@@ -11,12 +11,14 @@ import { useServices } from '../../hooks/useServices'
 import { useSession } from '../../hooks/useSession'
 import { BrandMark } from '../../ui/BrandMark'
 import { Button } from '../../ui/Button'
+import { areaClass, fieldClass } from '../../ui/Field'
+import { FormFooter } from '../../ui/FormFooter'
 import { PageBar } from '../../ui/PageBar'
 import { Popover } from '../../ui/Popover'
 import { CardSkeleton, EmptyState } from '../../ui/States'
 import { Switch } from '../../ui/Switch'
 import { useToast } from '../../ui/useToast'
-import { recordPath } from '../../records/text'
+import { ENTITY_NAME, inSentence, recordPath } from '../../records/text'
 
 const QUOTE = typeOf('fbl.quotations')!
 const PPN = 11
@@ -40,26 +42,25 @@ const REQUIRED: ReadonlyArray<[keyof Header, string]> = [
   ['loadDate', 'Tanggal muat'],
 ]
 
-const lineInput = 'h-9 w-full min-w-0 border-b border-line-strong bg-transparent text-sm text-fg outline-none placeholder:text-subtle focus:border-accent'
 const v = (r: ErpRecord | undefined, k: string) => String(r?.values[k] ?? '')
 
 function Row({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
   return (
     <label className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
-      <span className="text-[11px] font-semibold tracking-wide text-muted uppercase italic">
+      <span className="text-xs font-medium text-body">
         {label}
-        {required && <span className="text-accent">*</span>}
+        {required && <span className="text-accent-text"> *</span>}
       </span>
       {children}
     </label>
   )
 }
 
-function Picker({ label, value, onChange, options, placeholder }: { label: string; value: string; onChange: (v: string) => void; options: ReadonlyArray<{ value: string; label: string }>; placeholder: string }) {
+function Picker({ label, value, onChange, options, placeholder, invalid }: { label: string; value: string; onChange: (v: string) => void; options: ReadonlyArray<{ value: string; label: string }>; placeholder: string; invalid?: boolean }) {
   return (
     <label className="block min-w-0">
-      <span className="mb-1.5 block text-sm font-medium">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-full cursor-pointer rounded-xl border border-line-strong bg-card px-3 text-base text-fg md:text-sm">
+      <span className="mb-1.5 block text-xs font-medium text-body">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid || undefined} className={cn(fieldClass(), 'cursor-pointer bg-card')}>
         <option value="">{placeholder}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -151,15 +152,15 @@ export default function QuotationEditor() {
     }
   }
 
-  const bad = (label: string) => missing.includes(label) && 'border-danger'
+  const bad = (label: string) => missing.includes(label) || undefined
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <PageBar fallback={recordPath(QUOTE)} label="Penawaran" />
 
       <section aria-label="Sumber penawaran" className="grid gap-4 rounded-card border border-info/40 bg-info-soft p-4 sm:grid-cols-3 sm:p-5">
-        <Picker label="Pelanggan *" value={head.customer} onChange={(c) => setHead((h) => ({ ...h, customer: c, inquiry: '' }))} placeholder="Pilih pelanggan" options={customers.map((c) => ({ value: c.id, label: v(c, 'name') }))} />
-        <Picker label="Cabang *" value={head.branch} onChange={(b) => set('branch', b)} placeholder="Pilih cabang" options={branches.map((b) => ({ value: b.id, label: v(b, 'name') }))} />
+        <Picker label="Pelanggan *" invalid={bad('Pelanggan')} value={head.customer} onChange={(c) => setHead((h) => ({ ...h, customer: c, inquiry: '' }))} placeholder="Pilih pelanggan" options={customers.map((c) => ({ value: c.id, label: v(c, 'name') }))} />
+        <Picker label="Cabang *" invalid={bad('Cabang')} value={head.branch} onChange={(b) => set('branch', b)} placeholder="Pilih cabang" options={branches.map((b) => ({ value: b.id, label: v(b, 'name') }))} />
         <Picker label="Tarik dari inquiry" value={head.inquiry} onChange={pull} placeholder={inquiries.length ? 'Pilih inquiry' : 'Tidak ada inquiry baru'} options={inquiries.map((q) => ({ value: q.id, label: `${q.id} · ${v(q, 'commodity')}` }))} />
       </section>
 
@@ -167,7 +168,7 @@ export default function QuotationEditor() {
         <header className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-7">
           <BrandMark className="h-10" />
           <div className="min-w-0 text-right">
-            <p className="text-xl font-bold tracking-tight">UNIT LOGISTIK</p>
+            <p className="text-xl font-bold tracking-tight uppercase">{ENTITY_NAME.logistics}</p>
             <p className="mt-1 text-xs text-muted italic">Jl. Raya Anyer KM 10, Cilegon, Banten 42445</p>
             <p className="mt-1 text-xs text-accent-text">sales@wit.id</p>
             <p className="mt-1 text-xs text-muted">NPWP: 01.234.567.8-417.000</p>
@@ -183,36 +184,36 @@ export default function QuotationEditor() {
         <div className="grid gap-x-8 gap-y-3 p-5 sm:p-7 md:grid-cols-2">
           <div className="space-y-3">
             <Row label="Layanan" required>
-              <input value={head.title} onChange={(e) => set('title', e.target.value)} placeholder="Misal: Bulk liquid tanker, Cilegon → Cikampek" className={cn(lineInput, bad('Layanan'))} />
+              <input value={head.title} onChange={(e) => set('title', e.target.value)} placeholder="Misal: Bulk liquid tanker, Cilegon → Cikampek" aria-invalid={bad('Layanan')} className={fieldClass('sm')} />
             </Row>
             <Row label="Client" required>
-              <span className={cn(lineInput, 'flex items-center truncate', !customer && 'text-subtle', bad('Pelanggan'))}>{customer ? v(customer, 'name') : 'Pilih di atas'}</span>
+              <span aria-invalid={bad('Pelanggan')} className={cn(fieldClass('sm'), 'flex items-center truncate', !customer && 'text-subtle')}>{customer ? v(customer, 'name') : 'Pilih di atas'}</span>
             </Row>
             <Row label="PIC" required>
-              <input value={head.pic} onChange={(e) => set('pic', e.target.value)} placeholder="Nama PIC" className={cn(lineInput, bad('PIC'))} />
+              <input value={head.pic} onChange={(e) => set('pic', e.target.value)} placeholder="Nama PIC" aria-invalid={bad('PIC')} className={fieldClass('sm')} />
             </Row>
             <Row label="Telp / HP" required>
-              <input type="tel" value={head.phone} onChange={(e) => set('phone', e.target.value)} placeholder="081234567890" className={cn(lineInput, bad('Telp / HP'))} />
+              <input type="tel" value={head.phone} onChange={(e) => set('phone', e.target.value)} placeholder="081234567890" aria-invalid={bad('Telp / HP')} className={fieldClass('sm')} />
             </Row>
             <Row label="Email" required>
-              <input type="email" value={head.email} onChange={(e) => set('email', e.target.value)} placeholder="nama@email.com" className={cn(lineInput, bad('Email'))} />
+              <input type="email" value={head.email} onChange={(e) => set('email', e.target.value)} placeholder="nama@email.com" aria-invalid={bad('Email')} className={fieldClass('sm')} />
             </Row>
           </div>
           <div className="space-y-3">
             <Row label="Tanggal muat" required>
-              <input type="date" value={head.loadDate} onChange={(e) => set('loadDate', e.target.value)} className={cn(lineInput, bad('Tanggal muat'))} />
+              <input type="date" value={head.loadDate} onChange={(e) => set('loadDate', e.target.value)} aria-invalid={bad('Tanggal muat')} className={fieldClass('sm')} />
             </Row>
             <Row label="Tanggal bongkar">
-              <input type="date" value={head.unloadDate} onChange={(e) => set('unloadDate', e.target.value)} className={lineInput} />
+              <input type="date" value={head.unloadDate} onChange={(e) => set('unloadDate', e.target.value)} className={fieldClass('sm')} />
             </Row>
             <Row label="Asal">
-              <input value={head.origin} onChange={(e) => set('origin', e.target.value)} placeholder="Cilegon" className={lineInput} />
+              <input value={head.origin} onChange={(e) => set('origin', e.target.value)} placeholder="Cilegon" className={fieldClass('sm')} />
             </Row>
             <Row label="Tujuan">
-              <input value={head.destination} onChange={(e) => set('destination', e.target.value)} placeholder="Cikampek" className={lineInput} />
+              <input value={head.destination} onChange={(e) => set('destination', e.target.value)} placeholder="Cikampek" className={fieldClass('sm')} />
             </Row>
             <Row label="Berlaku sampai">
-              <input type="date" value={head.validTo} onChange={(e) => set('validTo', e.target.value)} className={lineInput} />
+              <input type="date" value={head.validTo} onChange={(e) => set('validTo', e.target.value)} className={fieldClass('sm')} />
             </Row>
           </div>
         </div>
@@ -280,14 +281,14 @@ export default function QuotationEditor() {
             </li>
             {lines.map((l, i) => (
               <li key={l.key} className="grid grid-cols-2 gap-3 py-3 md:grid-cols-[minmax(0,1fr)_5rem_6rem_9rem_9rem_2.5rem] md:items-center">
-                <input aria-label={`Item baris ${i + 1}`} value={l.item} onChange={(e) => edit(l.key, { item: e.target.value })} placeholder="Nama produk atau layanan" className={cn(lineInput, 'col-span-2 md:col-span-1')} />
-                <input aria-label={`Qty baris ${i + 1}`} type="number" min={1} value={l.qty} onChange={(e) => edit(l.key, { qty: Math.max(1, Number(e.target.value) || 1) })} className={cn(lineInput, 'tabular')} />
-                <select aria-label={`Satuan baris ${i + 1}`} value={l.unit} onChange={(e) => edit(l.key, { unit: e.target.value })} className={cn(lineInput, 'cursor-pointer')}>
+                <input aria-label={`Item baris ${i + 1}`} value={l.item} onChange={(e) => edit(l.key, { item: e.target.value })} placeholder="Nama produk atau layanan" className={cn(fieldClass('sm'), 'col-span-2 md:col-span-1')} />
+                <input aria-label={`Qty baris ${i + 1}`} type="number" min={1} value={l.qty} onChange={(e) => edit(l.key, { qty: Math.max(1, Number(e.target.value) || 1) })} className={cn(fieldClass('sm'), 'tabular')} />
+                <select aria-label={`Satuan baris ${i + 1}`} value={l.unit} onChange={(e) => edit(l.key, { unit: e.target.value })} className={cn(fieldClass('sm'), 'cursor-pointer')}>
                   {QUOTE_UNITS.map((u) => (
                     <option key={u}>{u}</option>
                   ))}
                 </select>
-                <input aria-label={`Harga baris ${i + 1}`} type="number" min={0} step={50_000} value={l.price} onChange={(e) => edit(l.key, { price: Math.max(0, Number(e.target.value) || 0) })} className={cn(lineInput, 'tabular md:text-right')} />
+                <input aria-label={`Harga baris ${i + 1}`} type="number" min={0} step={50_000} value={l.price} onChange={(e) => edit(l.key, { price: Math.max(0, Number(e.target.value) || 0) })} className={cn(fieldClass('sm'), 'tabular md:text-right')} />
                 <span className="self-center text-sm font-semibold tabular md:text-right">{money(l.qty * l.price)}</span>
                 <button type="button" aria-label={`Hapus baris ${i + 1}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="grid size-9 cursor-pointer place-items-center justify-self-end rounded-full text-muted hover:bg-danger-soft hover:text-danger">
                   <Trash2 aria-hidden className="size-4" />
@@ -301,7 +302,7 @@ export default function QuotationEditor() {
       <div className="grid gap-5 md:grid-cols-2">
         <label className="block rounded-card border border-line bg-card p-5 shadow-card">
           <span className="eyebrow">Catatan khusus orderan</span>
-          <textarea value={head.notes} onChange={(e) => set('notes', e.target.value)} rows={5} placeholder="Catatan khusus untuk orderan ini…" className="mt-3 w-full resize-y rounded-panel border border-line-strong bg-raised p-3 text-base outline-none focus:border-accent md:text-sm" />
+          <textarea value={head.notes} onChange={(e) => set('notes', e.target.value)} rows={5} placeholder="Catatan khusus untuk orderan ini…" className={cn(areaClass, 'mt-3')} />
         </label>
         <section aria-label="Ringkasan harga" className="space-y-3 rounded-card border border-line bg-card p-5 shadow-card">
           <p className="flex justify-between text-sm font-semibold tracking-wide uppercase">
@@ -324,14 +325,14 @@ export default function QuotationEditor() {
         </section>
       </div>
 
-      <div className="flex flex-wrap justify-end gap-2 pb-4">
+      <FormFooter checks={[...REQUIRED.map(([k, label]) => ({ label: inSentence(label), done: Boolean(head[k]) })), { label: 'minimal satu produk', done: lines.length > 0 }]}>
         <Button variant="ghost" onClick={() => navigate(recordPath(QUOTE))}>
           Batal
         </Button>
         <Button variant="accent" loading={busy} onClick={save}>
           Simpan penawaran
         </Button>
-      </div>
+      </FormFooter>
     </div>
   )
 }

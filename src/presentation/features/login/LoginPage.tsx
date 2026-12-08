@@ -15,7 +15,8 @@ import { Button } from '../../ui/Button'
 import { Input } from '../../ui/Field'
 import { POP } from '../../ui/pop'
 import { useToast } from '../../ui/useToast'
-import { APP_PRODUCT } from '@/lib/brand'
+import { activeConfig } from '@/domain/config'
+import { ENTITY_NAME } from '../../records/text'
 
 /** Personas for quick login, by role name (or role id where two modules share a name), grouped the way a demo walks through them. */
 const PERSONAS: ReadonlyArray<{ group: string; names: readonly string[] }> = [
@@ -70,23 +71,20 @@ export default function LoginPage() {
     <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[1.05fr_1fr]">
       <section className={cn('relative hidden overflow-hidden p-10 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col', POP.ink)}>
         <div className="flex items-center gap-3">
-          <BrandMark onDark className="h-8" />
-          <span className="text-xl font-bold tracking-tight">
-            {APP_PRODUCT}<span className="text-accent">.</span>
-          </span>
+          <BrandMark onDark className="h-9" />
         </div>
         <div className="mt-auto max-w-lg">
-          <p className="eyebrow text-on-ink-muted!">Semua unit</p>
+          <p className="eyebrow text-on-ink-muted!">{activeConfig().org.company}</p>
           <h1 className="mt-3 text-[44px] leading-[1.05] font-bold tracking-tight">
-            Satu tempat untuk logistik, pupuk, dan bahan kimia<span className="text-accent">.</span>
+            {activeConfig().org.tagline.replace(/\.$/, '')}<span className="text-accent">.</span>
           </h1>
           <p className="mt-4 text-on-ink-muted">{modules.data?.length ?? '…'} modul dan {RECORD_TYPES.length} jenis data. Coba alur armada, pabrik, tangki, dan operasi grup.</p>
         </div>
         <ul className="mt-10 grid grid-cols-3 gap-3">
           {[
-            { icon: Truck, label: 'Unit Logistik', note: 'Peta armada' },
-            { icon: Factory, label: 'Pabrik Pupuk', note: '41,300 t NPK' },
-            { icon: FlaskConical, label: 'Pabrik Kimia', note: '98,7% waktu aktif' },
+            { icon: Truck, label: ENTITY_NAME.logistics!, note: 'Peta armada' },
+            { icon: Factory, label: ENTITY_NAME.fertiliser!, note: '41,300 t NPK' },
+            { icon: FlaskConical, label: ENTITY_NAME.chemicals!, note: '98,7% waktu aktif' },
           ].map((c, i) => (
             <li key={c.label} className="animate-rise rounded-panel bg-white/8 p-4 ring-1 ring-white/10" style={{ animationDelay: `${150 + i * 120}ms` }}>
               <c.icon aria-hidden className="size-5 text-accent" />
@@ -100,10 +98,7 @@ export default function LoginPage() {
 
       <section className="mx-auto flex w-full max-w-xl flex-col justify-center px-5 py-10 sm:px-8">
         <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-          <BrandMark />
-          <span className="text-lg font-bold tracking-tight">
-            {APP_PRODUCT}<span className="text-accent">.</span>
-          </span>
+          <BrandMark className="h-7" />
         </div>
         <h2 className="text-2xl font-bold tracking-tight md:text-[28px]">
           Masuk<span className="text-accent">.</span>
